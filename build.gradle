@@ -1,0 +1,63 @@
+subprojects {
+    group = 'net.godwand.animationcompat'
+    version = '1.0.0'
+
+    ext.godWandJar = { String artifact ->
+        String filename = "${artifact}-${godWandVersion}.jar"
+        File localJar = rootProject.file("libs/${filename}")
+        if (localJar.isFile()) {
+            return localJar
+        }
+
+        File releaseDir = rootProject.file(providers.gradleProperty('godWandDir')
+                .orElse('D:/fileluu/Tools/GodWand/work/1.8.x/build/release').get())
+        File releaseJar = new File(releaseDir, filename)
+        if (!releaseJar.isFile()) {
+            throw new GradleException("Missing ${filename}. Put it in libs/ or set -PgodWandDir=<release directory>.")
+        }
+        return releaseJar
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+
+    plugins.withId('java') {
+        sourceSets {
+            main {
+                java.srcDir rootProject.file('shared/src/main/java')
+                resources.srcDir rootProject.file('shared/src/main/resources')
+            }
+            test {
+                java.srcDir rootProject.file('shared/src/test/java')
+            }
+        }
+        repositories {
+            mavenCentral()
+            maven {
+                url = 'https://api.modrinth.com/maven'
+                content { includeGroup 'maven.modrinth' }
+            }
+        }
+        dependencies {
+            testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+            testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+            testRuntimeOnly 'org.slf4j:slf4j-nop:2.0.17'
+            testRuntimeOnly 'com.google.code.gson:gson:2.11.0'
+        }
+        tasks.withType(Test).configureEach {
+            useJUnitPlatform()
+        }
+        tasks.named('processResources') {
+            inputs.property 'version', project.version
+            def javaCompatibility = java.toolchain.languageVersion.map { it.asInt() }
+            inputs.property 'javaCompatibility', javaCompatibility
+            filesMatching('META-INF/*mods.toml') {
+                expand(version: project.version)
+            }
+            filesMatching('godwand_anim_compat.mixins.json') {
+                expand(javaCompatibility: javaCompatibility.get())
+            }
+        }
+    }
+}

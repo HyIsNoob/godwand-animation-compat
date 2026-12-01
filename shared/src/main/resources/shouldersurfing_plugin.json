@@ -1,0 +1,5 @@
+{
+  "entrypoints": [
+    "net.godwand.animationcompat.compat.shouldersurfing.ShoulderPlugin"
+  ]
+}

@@ -1,0 +1,23 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+base.archivesName = 'godwand-animation-compat-neoforge-1.21.1'
+
+neoForge {
+    enable {
+        version = '21.1.72'
+        disableRecompilation = true
+    }
+}
+
+dependencies {
+    compileOnly files(godWandJar('godwand-neoforge'))
+    compileOnly('maven.modrinth:first-person-model:eaj8cYpD') { transitive = false }
+    compileOnly('maven.modrinth:shoulder-surfing-reloaded:ESA9aXtk') { transitive = false }
+    compileOnly('maven.modrinth:epic-fight:8HHhJt6i') { transitive = false }
+    compileOnly('maven.modrinth:playeranimator:HJZB6bmA') { transitive = false }
+    testImplementation('maven.modrinth:playeranimator:HJZB6bmA') { transitive = false }
+    testImplementation files(godWandJar('godwand-neoforge'))
+}

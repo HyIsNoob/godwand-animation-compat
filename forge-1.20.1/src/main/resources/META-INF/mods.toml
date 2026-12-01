@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="godwand_anim_compat"
+version="${version}"
+displayName="God Wand: Animation & Camera Compat"
+displayTest="IGNORE_ALL_VERSION"
+description="Animation and camera integrations for God Wand."
+
+[[dependencies.godwand_anim_compat]]
+modId="forge"
+mandatory=true
+versionRange="[47.3.0,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.godwand_anim_compat]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.godwand_anim_compat]]
+modId="godwand"
+mandatory=true
+versionRange="[1.8.1,)"
+ordering="AFTER"
+side="BOTH"

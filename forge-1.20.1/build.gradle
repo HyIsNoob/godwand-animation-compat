@@ -1,0 +1,43 @@
+plugins {
+    id 'net.neoforged.moddev.legacyforge' version '2.0.148'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+base.archivesName = 'godwand-animation-compat-forge-1.20.1'
+
+legacyForge {
+    enable {
+        forgeVersion = '1.20.1-47.3.0'
+        disableRecompilation = true
+    }
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            flatDir { dirs godWandJar('godwand-forge-1.20.1').parentFile }
+        }
+        filter { includeGroup 'godwand.local' }
+    }
+}
+
+dependencies {
+    modCompileOnly "godwand.local:godwand-forge-1.20.1:${godWandVersion}"
+    modCompileOnly('maven.modrinth:first-person-model:kxFDUOmS') { transitive = false }
+    modCompileOnly('maven.modrinth:shoulder-surfing-reloaded:NyjIxasR') { transitive = false }
+    modCompileOnly('maven.modrinth:epic-fight:HzEXjhNn') { transitive = false }
+    modCompileOnly('maven.modrinth:playeranimator:xe2EVE6q') { transitive = false }
+    testImplementation('maven.modrinth:playeranimator:xe2EVE6q') { transitive = false }
+    testImplementation files(godWandJar('godwand-forge-1.20.1'))
+}
+
+tasks.named('jar') {
+    manifest.attributes('MixinConfigs': 'godwand_anim_compat.mixins.json')
+}
+
+tasks.named('processResources') {
+    eachFile {
+        path = path.replace('/player_animations/', '/player_animation/')
+    }
+    includeEmptyDirs = false
+}
