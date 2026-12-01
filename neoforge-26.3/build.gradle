@@ -1,0 +1,27 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+base.archivesName = 'godwand-animation-compat-neoforge-26.3'
+
+neoForge {
+    version = '26.3.0.99'
+}
+
+sourceSets {
+    main {
+        java.exclude '**/compat/epicfight/**', '**/compat/ysm/**', '**/compat/playeranimator/**',
+                '**/mixin/epicfight/**', '**/mixin/betterthirdperson/**'
+        resources.exclude 'data/godwand/capabilities/weapons/god_wand.json'
+    }
+    test.java.exclude '**/PlayerAnimatorAssetsTest.java'
+}
+
+dependencies {
+    compileOnly files(godWandJar('godwand-neoforge-26.3'))
+    compileOnly('maven.modrinth:first-person-model:fhSP8fWj') { transitive = false }
+    compileOnly('maven.modrinth:shoulder-surfing-reloaded:2vKB5iju') { transitive = false }
+    compileOnly('maven.modrinth:player-animation-library:caGZhbw9') { transitive = false }
+    testImplementation files(godWandJar('godwand-neoforge-26.3'))
+}

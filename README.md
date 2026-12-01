@@ -4,7 +4,7 @@ Cast God Wand spells with your favorite combat, camera, and player model mods. F
 
 ## Install
 
-1. Pick the addon JAR for **Forge 1.20.1** or **NeoForge 1.21.1**.
+1. Pick the addon JAR for **Forge 1.20.1**, **NeoForge 1.21.1**, or **NeoForge 26.3**.
 2. Put it in your `mods` folder with **God Wand 1.8.1 or newer** for the same Minecraft version and loader. [Get God Wand](https://www.curseforge.com/minecraft/mc-mods/god-wand/files/all)
 3. Add the compatible mods you want to play with, along with any requirements listed on their download pages.
 
@@ -12,30 +12,29 @@ For multiplayer with Epic Fight, the server also needs this addon to give the wa
 
 ## What works together
 
-| Optional mod | What changes in-game |
-| --- | --- |
-| [Epic Fight](https://modrinth.com/mod/epic-fight) | The wand has a spear-style stance and spell animations in Battle Mode. The cutscene takes over the view and pauses Epic Fight's lock-on. |
-| [Better Combat](https://modrinth.com/mod/better-combat) | The wand keeps its regular swings between spells. God Wand handles left click for Blue and Block Dominion. |
-| [playerAnimator](https://modrinth.com/mod/playeranimator) | Adds wand poses for spells like Fuga, Atomic, and Block Dominion. |
-| [Yes Steve Model](https://modrinth.com/mod/yes-steve-model) | Your chosen model stays active while casting. Models with God Wand animations can show their own poses for spells and wing flight. |
-| [Better Third Person](https://modrinth.com/mod/better-third-person) | Aim the wand where your third-person crosshair points, then let God Wand control the cutscene. |
-| [Shoulder Surfing Reloaded](https://modrinth.com/mod/shoulder-surfing-reloaded) | Aim over the shoulder and let God Wand control the cutscene. |
-| [First-person Model](https://modrinth.com/mod/first-person-model) | Hides your first-person body for scenes where it would block the view. |
+| Optional mod | What changes in-game | Minecraft versions |
+| --- | --- | --- |
+| [Epic Fight](https://modrinth.com/mod/epic-fight) | The wand has a spear-style stance and spell animations in Battle Mode. The cutscene takes over the view and pauses Epic Fight's lock-on. | 1.20.1, 1.21.1 |
+| [Better Combat](https://modrinth.com/mod/better-combat) | The wand keeps its regular swings between spells. God Wand handles left click for Blue and Block Dominion. | All three |
+| [playerAnimator](https://modrinth.com/mod/playeranimator) | Adds wand poses for spells like Fuga, Atomic, and Block Dominion. | 1.20.1, 1.21.1 |
+| [Player Animation Library](https://modrinth.com/mod/player-animation-library) | Adds wand poses for spells like Fuga, Atomic, and Block Dominion. Better Combat on 26.3 also needs this library. | 26.3 |
+| [Yes Steve Model](https://modrinth.com/mod/yes-steve-model) | Your chosen model stays active while casting. Models with God Wand animations can show their own poses for spells and wing flight. | 1.20.1, 1.21.1 |
+| [Better Third Person](https://modrinth.com/mod/better-third-person) | Aim the wand where your third-person crosshair points, then let God Wand control the cutscene. | 1.20.1, 1.21.1 |
+| [Shoulder Surfing Reloaded](https://modrinth.com/mod/shoulder-surfing-reloaded) | Aim over the shoulder and let God Wand control the cutscene. | All three |
+| [First-person Model](https://modrinth.com/mod/first-person-model) | Hides your first-person body for scenes where it would block the view. | All three |
 
 Choose either Better Third Person or Shoulder Surfing Reloaded 5.3.1. That version of Shoulder Surfing marks the two mods as incompatible.
 
 ## Settings
 
-Minecraft creates `config/godwand_anim_compat-client.properties` after the first launch. Each integration starts enabled. Set its entry to `false` and restart the game to turn it off. For example, `bettercombat=false` turns off the Better Combat integration, and `playeranimator=false` turns off the bundled cast poses.
+Minecraft creates `config/godwand_anim_compat-client.properties` after the first launch. Each integration starts enabled. Set its entry to `false` and restart the game to turn it off. `bettercombat=false` turns off the Better Combat integration. For the bundled cast poses, use `playeranimator=false` on 1.20.1 and 1.21.1, or `player_animation_library=false` on 26.3.
 
 For updates, see the [changelog](CHANGELOG.md).
 
 <details>
 <summary>For Yes Steve Model creators</summary>
 
-The addon exposes the current spell pose as `v.godwand_cast_pose` in Yes Steve Model 2.6.5. Bind your own animations to the values below. For Fuga, use `17` for the opening hand pose, begin blending into `5` when the arrow forms just after charge tick 144, and use `6` when it fires. The original transition settles at tick 190. For the local player, inspect the value with `/ysmclient molang execute v.godwand_cast_pose`.
-
-On YSM 2.6.5, the addon publishes `v.godwand_cast_pose` for each rendered player whose custom model is active. Use `v.godwand_cast_pose == 17` for Fuga's opening hand ritual and `v.godwand_cast_pose == 5` for the bow draw once the arrow starts forming after charge tick 144. Return to your normal animation graph on pose `0`. For debugging on the local player, use `/ysmclient molang execute v.godwand_cast_pose`.
+On 1.20.1 and 1.21.1, the addon exposes the current spell pose as `v.godwand_cast_pose` in Yes Steve Model 2.6.5. Bind your own animations to the values below. For Fuga, use `17` for the opening hand pose, blend into `5` after charge tick 144 as the arrow forms, and use `6` when it fires. Return to your normal animation graph on `0`. For the local player, inspect the value with `/ysmclient molang execute v.godwand_cast_pose`.
 
 | Value | Pose | Value | Pose |
 | --- | --- | --- | --- |
@@ -54,12 +53,12 @@ On YSM 2.6.5, the addon publishes `v.godwand_cast_pose` for each rendered player
 <details>
 <summary>Build from source</summary>
 
-Use JDK 17 and 21 toolchains. The build locates the two God Wand 1.8.1 JARs in `libs/`, the directory set by `-PgodWandDir=...`, or the local God Wand release directory already configured in Gradle.
+Use JDK 17, 21, and 25 toolchains. The build locates the three God Wand 1.8.1 JARs in `libs/`, the directory set by `-PgodWandDir=...`, or the local God Wand release directory already configured in Gradle.
 
 ```powershell
 .\gradlew.bat test build --no-daemon --max-workers=1 --console=plain
 ```
 
-The JARs are written to `forge-1.20.1/build/libs/` and `neoforge-1.21.1/build/libs/`.
+Each module writes its JAR to its `build/libs/` folder.
 
 </details>

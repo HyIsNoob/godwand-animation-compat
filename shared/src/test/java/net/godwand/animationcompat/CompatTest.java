@@ -54,11 +54,11 @@ class CompatTest {
     }
 
     @Test
-    void loadsDefaultsAndWritesAllSevenToggles() throws Exception {
+    void loadsDefaultsAndWritesEveryToggle() throws Exception {
         Path file = configDirectory.resolve("compat.properties");
         ClientConfig config = ClientConfig.load(file);
-        assertEquals(7, Integration.values().length);
         assertTrue(Files.readString(file).contains("bettercombat=true"));
+        assertTrue(Files.readString(file).contains("player_animation_library=true"));
         for (Integration integration : Integration.values()) {
             assertTrue(config.enabled(integration));
             assertTrue(Files.readString(file).contains(integration.id() + "=true"));
@@ -84,5 +84,7 @@ class CompatTest {
         assertFalse(Integration.BETTER_COMBAT.active(config, "bettercombat"::equals));
         assertTrue(Integration.FIRST_PERSON.active(config, "firstpersonmod"::equals));
         assertTrue(Integration.PLAYER_ANIMATOR.active(config, "playeranimator"::equals));
+        assertTrue(Integration.PLAYER_ANIMATION_LIBRARY.active(config, "player_animation_library"::equals));
+        assertFalse(Integration.PLAYER_ANIMATOR.active(config, "player_animation_library"::equals));
     }
 }

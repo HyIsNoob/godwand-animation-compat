@@ -2,6 +2,8 @@ package net.godwand.animationcompat;
 
 import net.godwand.api.client.GodWandClientApi;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.LoadingModList;
 import yesman.epicfight.api.client.event.EpicFightClientHooks;
@@ -16,6 +18,10 @@ public final class Platform {
 
     public static ResourceLocation id(String path) {
         return new ResourceLocation(ClientCompat.MOD_ID, path);
+    }
+
+    public static ItemStack selectedInventoryStack(Inventory inventory) {
+        return inventory.getSelected();
     }
 
     public static void installEpicCamera() {

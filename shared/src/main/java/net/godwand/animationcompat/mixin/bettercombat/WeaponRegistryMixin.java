@@ -2,10 +2,12 @@ package net.godwand.animationcompat.mixin.bettercombat;
 
 import net.godwand.animationcompat.ClientCompat;
 import net.godwand.animationcompat.Integration;
+import net.godwand.animationcompat.Platform;
 import net.godwand.api.GodWandApi;
 import net.godwand.api.GodWandSkill;
 import net.godwand.api.client.GodWandClientApi;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -28,8 +30,8 @@ abstract class WeaponRegistryMixin {
         if (client == null || !client.isSameThread() || client.player == null) return;
         if (godwandCompat$checkingCast) return;
         var inventory = client.player.getInventory();
-        boolean mainHand = stack == inventory.getSelected();
-        if (!mainHand && stack != inventory.offhand.get(0)) return;
+        boolean mainHand = stack == Platform.selectedInventoryStack(inventory);
+        if (!mainHand && stack != inventory.getItem(Inventory.SLOT_OFFHAND)) return;
 
         // Better Combat falls through to God Wand's normal click handlers without weapon attributes.
         if (mainHand && GodWandApi.isGodWand(stack)) {

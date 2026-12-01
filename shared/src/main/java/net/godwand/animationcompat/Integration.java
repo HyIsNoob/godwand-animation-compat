@@ -9,7 +9,8 @@ public enum Integration {
     EPIC_FIGHT("epicfight"),
     YSM("yes_steve_model"),
     PLAYER_ANIMATOR("playeranimator"),
-    BETTER_COMBAT("bettercombat");
+    BETTER_COMBAT("bettercombat"),
+    PLAYER_ANIMATION_LIBRARY("player_animation_library");
 
     private final String[] modIds;
 

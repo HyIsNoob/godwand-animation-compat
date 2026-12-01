@@ -6,4 +6,4 @@ pluginManagement {
 }
 
 rootProject.name = 'godwand-animation-compat'
-include 'forge-1.20.1', 'neoforge-1.21.1'
+include 'forge-1.20.1', 'neoforge-1.21.1', 'neoforge-26.3'
