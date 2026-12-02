@@ -28,7 +28,10 @@ final class YsmModelAccess {
         return new YsmBuiltinRender(Class.forName(YSM + "oOo00OoOO00O000ooO0Oo00o"),
                 "OO00OOOOo0Ooo0oo0o0Oo0OO", "ooooO0o00oO0Oo0OOo0O0O0o", "OOOoOO000000o0o0oOooo0o0",
                 "oOOOo0OOO0ooooo0O00OO0o0", "Oo0Oo0o00O00Oo0OOoOOoooo", "Oo0Oo0o00O00Oo0OOoOOoooo",
-                "Oo0Oo0o00O00Oo0OOoOOoooo", Class.forName(YSM + "oO0OO0OooO0Oo0OoO0oOooo0"));
+                "Oo0Oo0o00O00Oo0OOoOOoooo", Class.forName(YSM + "oO0OO0OooO0Oo0OoO0oOooo0"), "o0OOooo0o0OO00OoOOOo0o0O",
+                new String[]{"Ooooo0oooO0oooOOOoO0000O", "oo0OoO00oOoo000O0000o0oo", "oooooooOOoOOoO00OooOo00O",
+                        "Oo00o0OooOOo0ooOoo0oO0o0", "o0OOO0o0o0OOo000oO00o00O", "O0OooOo0oOOoOoOoOooO000o"},
+                "o0OOooo0o0OO00OoOOOo0o0O", "oOOOo0OOO0ooooo0O00OO0o0", "OO0ooO00OoO00o0OO0OOooO0");
     }
 
     YsmModelAccess(int poseCount) throws ReflectiveOperationException {

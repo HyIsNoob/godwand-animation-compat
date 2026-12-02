@@ -25,7 +25,7 @@ public final class YsmCompat {
         try {
             builtin = YsmModelAccess.builtinRenderer();
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
-            ClientCompat.LOGGER.warn("YSM default model cast animations are unavailable", failure);
+            ClientCompat.LOGGER.warn("YSM automatic cast animations are unavailable", failure);
         }
         GodWandClientApi.registerPoseSuppressor((entity, state) -> !isSamplingVanillaPose(entity) && isModelActive(entity));
         Map<AbstractClientPlayer, PublishedPose> published = new WeakHashMap<>();
@@ -67,7 +67,7 @@ public final class YsmCompat {
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             builtin.restore(context);
             builtin = null;
-            ClientCompat.LOGGER.warn("Disabled YSM default model cast animations because their hook failed", failure);
+            ClientCompat.LOGGER.warn("Disabled YSM automatic cast animations because their hook failed", failure);
         }
     }
 

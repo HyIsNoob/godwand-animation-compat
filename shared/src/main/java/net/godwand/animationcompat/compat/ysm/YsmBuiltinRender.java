@@ -10,6 +10,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import org.joml.Matrix3f;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -31,10 +32,16 @@ final class YsmBuiltinRender {
     private final Method transforms;
     private final Method bones;
     private final Method boneName;
+    private final Method boneId;
+    private final Method[] bindJointValues;
+    private final Field leftHandPath;
+    private final Field rightHandPath;
+    private final Field headPath;
 
     YsmBuiltinRender(Class<?> context, String ownerName, String modelIdName, String stateName,
                      String meshName, String transformsName, String bonesName, String boneName,
-                     Class<?> boneType) throws NoSuchMethodException {
+                     Class<?> boneType, String boneIdName, String[] bindJointNames,
+                     String leftHandPathName, String rightHandPathName, String headPathName) throws ReflectiveOperationException {
         owner = context.getMethod(ownerName);
         modelId = context.getMethod(modelIdName);
         state = context.getMethod(stateName);
@@ -42,11 +49,19 @@ final class YsmBuiltinRender {
         transforms = state.getReturnType().getMethod(transformsName);
         bones = mesh.getReturnType().getMethod(bonesName);
         this.boneName = boneType.getMethod(boneName);
+        boneId = boneType.getMethod(boneIdName);
+        bindJointValues = new Method[bindJointNames.length];
+        for (int i = 0; i < bindJointNames.length; i++) {
+            bindJointValues[i] = boneType.getMethod(bindJointNames[i]);
+        }
+        leftHandPath = mesh.getReturnType().getField(leftHandPathName);
+        rightHandPath = mesh.getReturnType().getField(rightHandPathName);
+        headPath = mesh.getReturnType().getField(headPathName);
     }
 
     void apply(YsmModelAccess access, Object context, float partialTick) throws ReflectiveOperationException {
         if (!(owner.invoke(context) instanceof AbstractClientPlayer player)
-                || access.activeModel(player) != context || !"default".equals(modelId.invoke(context))) return;
+                || access.activeModel(player) != context) return;
         var cast = GodWandClientApi.getEntityCastState(player, partialTick);
         if (cast.pose() == CastPose.NONE || pendingRestore.containsKey(context)) return;
         boolean bow = YsmVanillaSampler.usesVanillaBow(player);
@@ -56,13 +71,16 @@ final class YsmBuiltinRender {
         Object frame = state.invoke(context);
         if (frame == null) return;
         Object geometry = mesh.invoke(frame);
+        if (geometry == null) return;
         float[] buffer = (float[]) transforms.invoke(frame);
         Rig rig = rigs.get(geometry);
         if (rig == null) {
             rig = findRig(geometry);
             rigs.put(geometry, rig);
         }
-        if (buffer.length != rig.boneCount() * STRIDE || rig.index("LeftArm") < 0 || rig.index("RightArm") < 0) return;
+        if (!rig.defaultCompatible() && !"default".equals(modelId.invoke(context))) return;
+        if (buffer == null || buffer.length != rig.boneCount() * STRIDE
+                || rig.index("LeftArm") < 0 || rig.index("RightArm") < 0) return;
 
         var idle = sampler.sample(player, partialTick);
         var pose = YsmCompat.sampleVanillaPose(sampler, player, partialTick);
@@ -140,14 +158,29 @@ final class YsmBuiltinRender {
     private Rig findRig(Object geometry) throws ReflectiveOperationException {
         List<?> ordered = (List<?>) bones.invoke(geometry);
         Map<String, Integer> indices = new HashMap<>();
+        Map<String, YsmDefaultRig.Joint> joints = new HashMap<>();
+        Map<String, Integer> bindJointIds = new HashMap<>();
+        boolean duplicateJoint = false;
         for (int i = 0; i < ordered.size(); i++) {
-            indices.put((String) boneName.invoke(ordered.get(i)), i);
+            Object bone = ordered.get(i);
+            String name = (String) boneName.invoke(bone);
+            Integer previous = indices.put(name, i);
+            if (name == null || !YsmDefaultRig.JOINTS.containsKey(name)) continue;
+            duplicateJoint |= previous != null;
+            bindJointIds.put(name, (int) boneId.invoke(bone));
+            joints.put(name, new YsmDefaultRig.Joint(
+                    (float) bindJointValues[0].invoke(bone), (float) bindJointValues[1].invoke(bone),
+                    (float) bindJointValues[2].invoke(bone), (float) bindJointValues[3].invoke(bone),
+                    (float) bindJointValues[4].invoke(bone), (float) bindJointValues[5].invoke(bone)));
         }
         int[] writable = List.of("UpperBody", "Head", "LeftArm", "LeftForeArm", "LeftHand",
                         "RightArm", "RightForeArm", "RightHand", "LeftLeg", "LeftLowerLeg", "LeftFoot",
                         "RightLeg", "RightLowerLeg", "RightFoot").stream()
                 .filter(indices::containsKey).mapToInt(indices::get).toArray();
-        return new Rig(ordered.size(), indices, writable);
+        boolean defaultCompatible = !duplicateJoint && YsmDefaultRig.matches(joints)
+                && YsmDefaultRig.matchesAnchorPaths(bindJointIds, (List<?>) leftHandPath.get(geometry),
+                (List<?>) rightHandPath.get(geometry), (List<?>) headPath.get(geometry));
+        return new Rig(ordered.size(), indices, writable, defaultCompatible);
     }
 
     private static boolean changed(PartPose from, PartPose to) {
@@ -223,7 +256,7 @@ final class YsmBuiltinRender {
         buffer[i + 2] = value.z();
     }
 
-    private record Rig(int boneCount, Map<String, Integer> indices, int[] writable) {
+    private record Rig(int boneCount, Map<String, Integer> indices, int[] writable, boolean defaultCompatible) {
         int index(String name) {
             return indices.getOrDefault(name, -1);
         }

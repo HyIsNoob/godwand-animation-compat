@@ -1,6 +1,27 @@
+plugins {
+    id 'base'
+}
+
+version = '1.0.0'
+
+def collectReleaseJars = tasks.register('collectReleaseJars', Copy) {
+    group = 'build'
+    description = 'Collects all built addon JARs in the versioned release folder.'
+    into layout.projectDirectory.dir("release/${project.version}")
+}
+
+tasks.named('build') {
+    dependsOn collectReleaseJars
+}
+
+def releaseJarTasks = [
+    'net.neoforged.moddev.legacyforge': 'reobfJar',
+    'net.neoforged.moddev': 'jar'
+]
+
 subprojects {
     group = 'net.godwand.animationcompat'
-    version = '1.0.0'
+    version = rootProject.version
 
     ext.godWandJar = { String artifact ->
         String filename = "${artifact}-${godWandVersion}.jar"
@@ -20,6 +41,18 @@ subprojects {
 
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
+    }
+
+    releaseJarTasks.each { pluginId, jarTaskName ->
+        plugins.withId(pluginId) {
+            def addonTasks = tasks
+            def addonBuild = addonTasks.named('build')
+            collectReleaseJars.configure {
+                dependsOn addonBuild
+                // Legacy Forge registers reobfJar when the forge version is enabled.
+                from { addonTasks.named(jarTaskName).get().outputs.files }
+            }
+        }
     }
 
     plugins.withId('java') {
