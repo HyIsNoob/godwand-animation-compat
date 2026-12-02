@@ -18,7 +18,7 @@ For multiplayer with Epic Fight, the server also needs this addon to give the wa
 | [Better Combat](https://modrinth.com/mod/better-combat) | The wand keeps its regular swings between spells. God Wand handles left click for Blue and Block Dominion. | All three |
 | [playerAnimator](https://modrinth.com/mod/playeranimator) | Adds wand poses for spells like Fuga, Atomic, and Block Dominion. | 1.20.1, 1.21.1 |
 | [Player Animation Library](https://modrinth.com/mod/player-animation-library) | Adds wand poses for spells like Fuga, Atomic, and Block Dominion. Better Combat on 26.3 also needs this library. | 26.3 |
-| [Yes Steve Model](https://modrinth.com/mod/yes-steve-model) | Your chosen model stays active while casting. Models with God Wand animations can show their own poses for spells and wing flight. | 1.20.1, 1.21.1 |
+| [Yes Steve Model](https://modrinth.com/mod/yes-steve-model) | YSM's **Default** model animates automatically for spells and wing flight. Custom models can use their own God Wand animations. | 1.20.1, 1.21.1 |
 | [Better Third Person](https://modrinth.com/mod/better-third-person) | Aim the wand where your third-person crosshair points, then let God Wand control the cutscene. | 1.20.1, 1.21.1 |
 | [Shoulder Surfing Reloaded](https://modrinth.com/mod/shoulder-surfing-reloaded) | Aim over the shoulder and let God Wand control the cutscene. | All three |
 | [First-person Model](https://modrinth.com/mod/first-person-model) | Hides your first-person body for scenes where it would block the view. | All three |
@@ -34,7 +34,7 @@ For updates, see the [changelog](CHANGELOG.md).
 <details>
 <summary>For Yes Steve Model creators</summary>
 
-On 1.20.1 and 1.21.1, the addon exposes the current spell pose as `v.godwand_cast_pose` in Yes Steve Model 2.6.5. Bind your own animations to the values below. For Fuga, use `17` for the opening hand pose, blend into `5` after charge tick 144 as the arrow forms, and use `6` when it fires. Return to your normal animation graph on `0`. For the local player, inspect the value with `/ysmclient molang execute v.godwand_cast_pose`.
+On 1.20.1 and 1.21.1, the addon exposes the current spell pose as `v.godwand_cast_pose` in Yes Steve Model 2.6.5. The model named **Default** gets built-in spell poses automatically. For other models, bind your animations to the values below. For Fuga, use `17` for the opening hand pose, blend into `5` after charge tick 144 as the arrow forms, and use `6` when it fires. Return to your normal animation graph on `0`. For the local player, inspect the value with `/ysmclient molang execute v.godwand_cast_pose`.
 
 | Value | Pose | Value | Pose |
 | --- | --- | --- | --- |

@@ -28,6 +28,7 @@ dependencies {
     modCompileOnly('maven.modrinth:epic-fight:HzEXjhNn') { transitive = false }
     modCompileOnly('maven.modrinth:playeranimator:xe2EVE6q') { transitive = false }
     testImplementation('maven.modrinth:playeranimator:xe2EVE6q') { transitive = false }
+    testImplementation 'org.joml:joml:1.10.5'
     testImplementation files(godWandJar('godwand-forge-1.20.1'))
 }
 

@@ -23,6 +23,13 @@ final class YsmModelAccess {
     private final Method eval;
     private final Object[] poseAssignments;
 
+    static YsmBuiltinRender builtinRenderer() throws ReflectiveOperationException {
+        return new YsmBuiltinRender(Class.forName(YSM + "o0o0OO0O00000oOo00o0oOOO"),
+                "ooo00OoO00OOOO0oOooOo0Oo", "O000OOo000oOOo0OO0oo0o0O", "O00OOOo00Oo0OO0000oOo0oo",
+                "OOo0o0000Ooo0o00OO0oOOoO", "oOo0OO0O0o000OO0O000oo0o", "oOo0OO0O0o000OO0O000oo0o",
+                "oOo0OO0O0o000OO0O000oo0o", Class.forName(YSM + "O0o0OoO0O0ooo0o0ooo0OOOo"));
+    }
+
     YsmModelAccess(int poseCount) throws ReflectiveOperationException {
         available = Class.forName(YSM + "YesSteveModel").getMethod("isAvailable");
         // YSM 2.6.5 uses separate model attachments for players and other entities.

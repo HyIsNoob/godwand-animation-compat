@@ -8,6 +8,6 @@ First version for **Forge 1.20.1**, **NeoForge 1.21.1**, and **NeoForge 26.3**. 
 - **Better Combat:** Keep your normal wand swings between spells. God Wand handles left-click actions for Blue and Block Dominion, and Better Combat swings pause during casts.
 - **Better Third Person and Shoulder Surfing Reloaded:** Aim with your third-person crosshair. God Wand controls the camera during its cutscenes.
 - **First-person Model:** Your body stays out of the shot when God Wand needs a clear view.
-- **Yes Steve Model:** Custom models can respond to spell poses such as charging Fuga, firing it, and flying with Block Dominion wings.
+- **Yes Steve Model:** The Default model follows God Wand's original casting motions, including Fuga's two-hand wind-up, I Am Atomic, Silent Gate, Sword Rain, and Block Dominion wing flight. Custom models can add their own spell animations.
 - **On NeoForge 26.3:** Cast poses run through Player Animation Library. Better Combat, Shoulder Surfing Reloaded, and First-person Model are supported. See the [README](README.md) for the full list by version.
 - Each integration can be turned off separately in the addon settings file.

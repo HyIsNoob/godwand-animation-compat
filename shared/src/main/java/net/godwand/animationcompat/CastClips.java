@@ -20,6 +20,11 @@ public final class CastClips {
         return cast.pose() == CastPose.FUGA_DRAW && cast.ageTicks() < FUGA_BOW_STANCE_TICK;
     }
 
+    public static float fugaBowBlend(float age) {
+        float t = Math.max(0, Math.min(1, (age - FUGA_ARROW_FORMATION_TICK) / (FUGA_BOW_STANCE_TICK - FUGA_ARROW_FORMATION_TICK)));
+        return t * t * (3 - 2 * t);
+    }
+
     public static String path(CastPose pose) {
         return pose == CastPose.NONE ? null : pose.name().toLowerCase(Locale.ROOT);
     }

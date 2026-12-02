@@ -29,7 +29,8 @@ public final class EpicFightCompat {
     public static void install() {
         var compat = new EpicFightCompat();
         Platform.installEpicCamera();
-        GodWandClientApi.registerPoseSuppressor((entity, state) -> isPatched(entity));
+        GodWandClientApi.registerPoseSuppressor((entity, state) ->
+                !YsmCompat.isSamplingVanillaPose(entity) && isPatched(entity));
         ClientCompat.addFrameHook(MOD, compat::update);
     }
 

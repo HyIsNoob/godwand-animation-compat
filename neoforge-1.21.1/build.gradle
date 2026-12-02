@@ -13,6 +13,7 @@ neoForge {
 }
 
 dependencies {
+    testImplementation 'org.joml:joml:1.10.5'
     compileOnly files(godWandJar('godwand-neoforge'))
     compileOnly('maven.modrinth:first-person-model:eaj8cYpD') { transitive = false }
     compileOnly('maven.modrinth:shoulder-surfing-reloaded:ESA9aXtk') { transitive = false }

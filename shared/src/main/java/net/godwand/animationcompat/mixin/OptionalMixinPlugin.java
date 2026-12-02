@@ -19,6 +19,7 @@ public final class OptionalMixinPlugin implements IMixinConfigPlugin {
         }
         if (Platform.clientModDiscovered("shouldersurfing")) mixins.add("shouldersurfing.ShoulderSurfingMixin");
         if (Platform.clientModDiscovered("bettercombat")) mixins.add("bettercombat.WeaponRegistryMixin");
+        if (Platform.clientModDiscovered("yes_steve_model")) mixins.add("ysm.YsmBuiltinPoseMixin");
         if (Platform.clientModDiscovered("epicfight")) {
             mixins.add("epicfight.EpicCameraMixin");
             mixins.add("epicfight.EpicPlayerRenderMixin");

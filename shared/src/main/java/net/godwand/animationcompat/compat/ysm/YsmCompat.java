@@ -14,13 +14,20 @@ import java.util.WeakHashMap;
 public final class YsmCompat {
     private static final Integration MOD = Integration.YSM;
     private static final int FUGA_RITUAL_MOLANG = 17;
+    private static final ThreadLocal<LivingEntity> vanillaSample = new ThreadLocal<>();
     private static YsmModelAccess modelAccess;
+    private static YsmBuiltinRender builtin;
 
     private YsmCompat() {}
 
     public static void install() throws ReflectiveOperationException {
         modelAccess = new YsmModelAccess(Math.max(CastPose.values().length + 1, FUGA_RITUAL_MOLANG + 1));
-        GodWandClientApi.registerPoseSuppressor((entity, state) -> isModelActive(entity));
+        try {
+            builtin = YsmModelAccess.builtinRenderer();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            ClientCompat.LOGGER.warn("YSM default model cast animations are unavailable", failure);
+        }
+        GodWandClientApi.registerPoseSuppressor((entity, state) -> !isSamplingVanillaPose(entity) && isModelActive(entity));
         Map<AbstractClientPlayer, PublishedPose> published = new WeakHashMap<>();
         ClientCompat.addFrameHook(MOD, (player, partialTick) -> {
             Object model = modelAccess.activeModel(player);
@@ -38,6 +45,34 @@ public final class YsmCompat {
                 published.put(player, new PublishedPose(pose, player.tickCount));
             }
         });
+    }
+
+    public static boolean isSamplingVanillaPose(LivingEntity entity) {
+        return vanillaSample.get() == entity;
+    }
+
+    static YsmVanillaSampler.Snapshot sampleVanillaPose(YsmVanillaSampler sampler, AbstractClientPlayer player, float partialTick) {
+        vanillaSample.set(player);
+        try {
+            return sampler.sample(player, partialTick);
+        } finally {
+            vanillaSample.remove();
+        }
+    }
+
+    public static void applyBuiltinPose(Object context, float partialTick) {
+        if (builtin == null || !ClientCompat.enabled(MOD)) return;
+        try {
+            builtin.apply(modelAccess, context, partialTick);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            builtin.restore(context);
+            builtin = null;
+            ClientCompat.LOGGER.warn("Disabled YSM default model cast animations because their hook failed", failure);
+        }
+    }
+
+    public static void restoreBuiltinPose(Object context) {
+        if (builtin != null) builtin.restore(context);
     }
 
     public static boolean isModelActive(LivingEntity entity) {

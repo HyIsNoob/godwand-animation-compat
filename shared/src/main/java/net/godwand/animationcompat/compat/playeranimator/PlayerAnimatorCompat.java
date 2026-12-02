@@ -31,7 +31,7 @@ public final class PlayerAnimatorCompat {
     public static void install() {
         var compat = new PlayerAnimatorCompat();
         GodWandClientApi.registerPoseSuppressor((entity, state) -> {
-            if (!ClientCompat.enabled(MOD) || CastClips.usesNativeFugaChargePose(state)
+            if (!ClientCompat.enabled(MOD) || YsmCompat.isSamplingVanillaPose(entity) || CastClips.usesNativeFugaChargePose(state)
                     || !(entity instanceof AbstractClientPlayer player)) return false;
             try {
                 return PlayerAnimationAccess.getPlayerAnimLayer(player).isActive();
