@@ -62,3 +62,7 @@ Use JDK 17, 21, and 25 toolchains. The build locates the three God Wand 1.8.1 JA
 Each module writes its JAR to its `build/libs/` folder.
 
 </details>
+
+## License
+
+This addon is released under the [MIT License](LICENSE).

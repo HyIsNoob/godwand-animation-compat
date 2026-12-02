@@ -48,6 +48,9 @@ subprojects {
         tasks.withType(Test).configureEach {
             useJUnitPlatform()
         }
+        tasks.named('jar') {
+            from(rootProject.file('LICENSE'))
+        }
         tasks.named('processResources') {
             inputs.property 'version', project.version
             def javaCompatibility = java.toolchain.languageVersion.map { it.asInt() }
