@@ -14,6 +14,7 @@ public final class ShoulderPlugin implements IShoulderSurfingPlugin {
         bus.register((ComputePlayerAimStateEventHandler) event -> {
             if (ClientCompat.enabled(Integration.SHOULDER_SURFING)
                     && event.getEntity() == Minecraft.getInstance().player
+                    && !GodWandClientApi.isCameraHijacked()
                     && GodWandClientApi.isThirdPersonAimActive()) {
                 event.setResult(true);
             }

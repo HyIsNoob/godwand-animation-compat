@@ -3,3 +3,5 @@
 **/run/
 /libs/
 /release/
+/.env
+/.sklauncher-profiles.json

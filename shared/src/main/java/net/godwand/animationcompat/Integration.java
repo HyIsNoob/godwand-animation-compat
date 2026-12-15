@@ -6,11 +6,12 @@ public enum Integration {
     BETTER_THIRD_PERSON("betterthirdperson"),
     SHOULDER_SURFING("shouldersurfing"),
     FIRST_PERSON("firstperson", "firstpersonmod"),
-    EPIC_FIGHT("epicfight"),
     YSM("yes_steve_model"),
+    EMF("entity_model_features"),
     PLAYER_ANIMATOR("playeranimator"),
     BETTER_COMBAT("bettercombat"),
-    PLAYER_ANIMATION_LIBRARY("player_animation_library");
+    PLAYER_ANIMATION_LIBRARY("player_animation_library"),
+    PUNCHY("punchy");
 
     private final String[] modIds;
 

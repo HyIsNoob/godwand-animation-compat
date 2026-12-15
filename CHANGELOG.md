@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.0.4
+
+- With Punchy! installed, the God Wand keeps its own first-person pose and cast motions, including during Block Wings flight. Punchy still animates your other items. Set `punchy=false` to let Punchy animate the wand too.
+
+## 1.0.3
+
+- Added support for Ice Domain's opening cast, Frost Lance dive, Frost Aura, and World Slash. Ice Domain requires God Wand 1.9.0 or newer.
+- Yes Steve Model follows World Slash's hand and head movement on rigs based on Default. The wand stays hidden while the ice sword is in use.
+- Third-person camera mods and First-person Model yield during Ice Domain camera shots.
+
+## 1.0.2
+
+- Animates each supported Yes Steve Model arm independently, including models with forearm item anchors or extra finger joints.
+- Change compatibility settings from God Wand's Addons tab on builds that include it.
+- Player animation packs that use Entity Model Features can yield during God Wand casts and wing flight. Your pack's player model comes back when the cast or flight ends.
+- Restores the original hand movements and wing flight poses when using Entity Model Features with PlayerAnimator.
+- Smooths arm movement between wand animation poses, including when holding a Block Dominion formation.
+- Fixed movement with Better Third Person so you can still strafe and walk backward while aiming or after firing Hollow Purple.
+
+## 1.0.1
+
+- Yes Steve Model 2.6.5 can play God Wand spell poses automatically on custom models built with the same rig as **Default**. This works on Forge 1.20.1 and NeoForge 1.21.1.
+- More Yes Steve Model packs get basic casting gestures when the addon can identify both arms and held-item anchors. Packs can still use their own spell animations. See the [README](README.md) for the model setup.
+- NeoForge 26.3 keeps God Wand's original poses during staged spells, cutscenes, and Block Dominion wing flight when Player Animation Library is installed.
+- With Better Combat, Forge 1.20.1 and NeoForge 1.21.1 also keep God Wand's original spell animations and wing flight poses.
+- Removed Epic Fight integration from the addon. If you use Epic Fight, leave Battle Mode before casting left-click wand skills such as Blue or Block Dominion.
+
 ## 1.0.0
 
 First version for **Forge 1.20.1**, **NeoForge 1.21.1**, and **NeoForge 26.3**. Requires **God Wand 1.8.1 or newer**.

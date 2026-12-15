@@ -11,11 +11,10 @@ neoForge {
 
 sourceSets {
     main {
-        java.exclude '**/compat/epicfight/**', '**/compat/ysm/**', '**/compat/playeranimator/**',
-                '**/mixin/epicfight/**', '**/mixin/betterthirdperson/**', '**/mixin/ysm/**'
-        resources.exclude 'data/godwand/capabilities/weapons/god_wand.json'
+        java.exclude '**/compat/ysm/**', '**/compat/playeranimator/**',
+                '**/mixin/betterthirdperson/**', '**/mixin/ysm/**'
     }
-    test.java.exclude '**/PlayerAnimatorAssetsTest.java', '**/compat/ysm/**'
+    test.java.exclude '**/PlayerAnimatorAssetsTest.java', '**/compat/playeranimator/**', '**/compat/ysm/**'
 }
 
 dependencies {

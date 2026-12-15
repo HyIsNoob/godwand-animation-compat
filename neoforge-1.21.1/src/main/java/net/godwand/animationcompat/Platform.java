@@ -1,12 +1,10 @@
 package net.godwand.animationcompat;
 
-import net.godwand.api.client.GodWandClientApi;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.LoadingModList;
-import yesman.epicfight.api.client.event.EpicFightClientEventHooks;
 
 public final class Platform {
     private Platform() {}
@@ -24,9 +22,4 @@ public final class Platform {
         return inventory.getSelected();
     }
 
-    public static void installEpicCamera() {
-        EpicFightClientEventHooks.Camera.BUILD_TRANSFORM_PRE.registerEvent(event -> {
-            if (ClientCompat.enabled(Integration.EPIC_FIGHT) && GodWandClientApi.isCameraHijacked()) event.cancel();
-        });
-    }
 }

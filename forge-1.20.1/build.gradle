@@ -12,24 +12,30 @@ legacyForge {
     }
 }
 
-repositories {
+def godWand = godWandJar('godwand-forge-1.20.1')
+def godWandDev = godWand.name.endsWith('-dev.jar')
+
+if (!godWandDev) repositories {
     exclusiveContent {
         forRepository {
-            flatDir { dirs godWandJar('godwand-forge-1.20.1').parentFile }
+            flatDir { dirs godWand.parentFile }
         }
         filter { includeGroup 'godwand.local' }
     }
 }
 
 dependencies {
-    modCompileOnly "godwand.local:godwand-forge-1.20.1:${godWandVersion}"
+    if (godWandDev) {
+        compileOnly files(godWand)
+    } else {
+        modCompileOnly "godwand.local:godwand-forge-1.20.1:${godWandVersion}"
+    }
     modCompileOnly('maven.modrinth:first-person-model:kxFDUOmS') { transitive = false }
     modCompileOnly('maven.modrinth:shoulder-surfing-reloaded:NyjIxasR') { transitive = false }
-    modCompileOnly('maven.modrinth:epic-fight:HzEXjhNn') { transitive = false }
     modCompileOnly('maven.modrinth:playeranimator:xe2EVE6q') { transitive = false }
     testImplementation('maven.modrinth:playeranimator:xe2EVE6q') { transitive = false }
     testImplementation 'org.joml:joml:1.10.5'
-    testImplementation files(godWandJar('godwand-forge-1.20.1'))
+    testImplementation files(godWand)
 }
 
 tasks.named('jar') {

@@ -20,10 +20,10 @@ public final class ClientCompat {
 
     private ClientCompat() {}
 
-    public static void configure(Path configDir, Predicate<String> isLoaded) {
+    public static ClientConfig configure(Path configDir, Predicate<String> isLoaded) {
         ClientConfig config;
         try {
-            config = ClientConfig.load(configDir.resolve(MOD_ID + "-client.properties"));
+            config = ClientConfig.load(ClientConfig.path(configDir));
         } catch (IOException | IllegalArgumentException e) {
             LOGGER.warn("Could not load God Wand Animation & Camera Compat client config. Using defaults.", e);
             config = ClientConfig.defaults();
@@ -33,6 +33,7 @@ public final class ClientCompat {
             if (integration.active(config, isLoaded)) enabled.add(integration);
         }
         active = enabled;
+        return config;
     }
 
     public static boolean enabled(Integration integration) {

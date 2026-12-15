@@ -1,12 +1,14 @@
 package net.godwand.animationcompat;
 
 import dev.kosmx.playerAnim.core.data.gson.AnimationSerializing;
+import dev.kosmx.playerAnim.core.util.Ease;
 import net.godwand.api.client.GodWandClientApi.CastPose;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,9 +27,22 @@ class PlayerAnimatorAssetsTest {
                     .filter(Objects::nonNull).collect(Collectors.toSet());
             assertEquals(mapped, names);
             assertEquals(mapped.size(), clips.size());
+            assertTrue(names.containsAll(Set.of("ice_domain_cast", "ice_domain_dive",
+                    "ice_domain_aura", "ice_domain_slash")));
             for (var clip : clips) {
                 assertTrue(clip.getPart("rightArm").isEnabled(), clip.toString());
                 assertTrue(clip.getPart("leftArm").isEnabled(), clip.toString());
+                if ("ice_domain_slash".equals(clip.extraData.get("name"))) {
+                    assertTrue(clip.getPart("head").pitch.getKeyFrames().size() > 2);
+                }
+                for (String arm : new String[]{"rightArm", "leftArm"}) {
+                    var part = clip.getPart(arm);
+                    for (var axis : java.util.List.of(part.pitch, part.yaw, part.roll)) {
+                        for (var frame : axis.getKeyFrames()) {
+                            assertEquals(Ease.LINEAR, frame.ease, clip.extraData.get("name") + " " + arm);
+                        }
+                    }
+                }
             }
         }
     }

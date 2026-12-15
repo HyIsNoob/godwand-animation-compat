@@ -8,8 +8,10 @@ import net.godwand.animationcompat.CastClips;
 import net.godwand.animationcompat.ClientCompat;
 import net.godwand.animationcompat.Integration;
 import net.godwand.animationcompat.Platform;
+import net.godwand.animationcompat.compat.emf.EmfCompat;
 import net.godwand.api.client.GodWandClientApi;
 import net.godwand.api.client.GodWandClientApi.CastPose;
+import net.godwand.api.client.GodWandClientApi.EntityCastState;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Avatar;
@@ -29,10 +31,13 @@ public final class PlayerAnimationLibraryCompat {
         factory.registerFactory(HOLD_LAYER, HOLD_PRIORITY, PlayerAnimationLibraryCompat::createController);
         factory.registerFactory(CAST_LAYER, CAST_PRIORITY, PlayerAnimationLibraryCompat::createController);
         GodWandClientApi.registerPoseSuppressor((entity, cast) -> {
-            if (!ClientCompat.enabled(MOD) || CastClips.usesNativeFugaChargePose(cast)
-                    || !(entity instanceof AbstractClientPlayer player)) return false;
+            if (!ClientCompat.enabled(MOD) || !(entity instanceof AbstractClientPlayer player)) return false;
+            var pose = selectedPose(cast);
+            if (pose == CastPose.NONE) return false;
             try {
-                return PlayerAnimationAccess.getPlayerAnimManager(player).isActive();
+                var id = pose == CastPose.HOLDING_WAND ? HOLD_LAYER : CAST_LAYER;
+                return PlayerAnimationAccess.getPlayerAnimationLayer(player, id) instanceof PoseController layer
+                        && layer.pose == pose && layer.isActive();
             } catch (RuntimeException | LinkageError failure) {
                 ClientCompat.disable(MOD, failure);
                 return false;
@@ -46,8 +51,7 @@ public final class PlayerAnimationLibraryCompat {
     }
 
     private static void update(AbstractClientPlayer player, float partialTick) {
-        var state = GodWandClientApi.getEntityCastState(player, partialTick);
-        var pose = CastClips.usesNativeFugaChargePose(state) ? CastPose.NONE : state.pose();
+        var pose = selectedPose(GodWandClientApi.getEntityCastState(player, partialTick));
         boolean holding = pose == CastPose.HOLDING_WAND;
         if (PlayerAnimationAccess.getPlayerAnimationLayer(player, HOLD_LAYER) instanceof PoseController layer) {
             layer.update(holding ? pose : CastPose.NONE);
@@ -55,6 +59,10 @@ public final class PlayerAnimationLibraryCompat {
         if (PlayerAnimationAccess.getPlayerAnimationLayer(player, CAST_LAYER) instanceof PoseController layer) {
             layer.update(holding ? CastPose.NONE : pose);
         }
+    }
+
+    private static CastPose selectedPose(EntityCastState state) {
+        return EmfCompat.usesNativePose(state) ? CastPose.NONE : PalCastPose.select(state);
     }
 
     private static final class PoseController extends PlayerAnimationController {

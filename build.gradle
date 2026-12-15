@@ -2,7 +2,7 @@ plugins {
     id 'base'
 }
 
-version = '1.0.0'
+version = '1.0.4'
 
 def collectReleaseJars = tasks.register('collectReleaseJars', Copy) {
     group = 'build'
@@ -30,13 +30,21 @@ subprojects {
             return localJar
         }
 
-        File releaseDir = rootProject.file(providers.gradleProperty('godWandDir')
-                .orElse('D:/fileluu/Tools/GodWand/work/1.8.x/build/release').get())
-        File releaseJar = new File(releaseDir, filename)
-        if (!releaseJar.isFile()) {
-            throw new GradleException("Missing ${filename}. Put it in libs/ or set -PgodWandDir=<release directory>.")
+        def checkout = rootProject.file('D:/fileluu/Tools/GodWand/work/1.9.0')
+        def configuredDir = providers.gradleProperty('godWandDir').orNull
+        def releaseDir = configuredDir == null ? new File(checkout, 'build/release') : rootProject.file(configuredDir)
+        def devName = "${artifact}-${godWandVersion}-dev.jar"
+        for (String name : [filename, devName]) {
+            File jar = new File(releaseDir, name)
+            if (jar.isFile()) return jar
         }
-        return releaseJar
+        if (configuredDir == null) {
+            def module = ['godwand-forge-1.20.1': 'forge-1.20.1', 'godwand-neoforge': 'neoforge',
+                          'godwand-neoforge-26.3': 'ports/mc-26.3/neoforge'][artifact]
+            File jar = new File(checkout, "${module}/build/libs/${devName}")
+            if (jar.isFile()) return jar
+        }
+        throw new GradleException("Missing ${filename}. Put it in libs/ or set -PgodWandDir=<JAR directory>.")
     }
 
     tasks.withType(JavaCompile).configureEach {

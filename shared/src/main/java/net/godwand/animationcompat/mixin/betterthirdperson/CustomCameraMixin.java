@@ -11,9 +11,11 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 @Pseudo
 @Mixin(targets = "io.socol.betterthirdperson.api.CustomCamera", remap = false)
 abstract class CustomCameraMixin {
-    @ModifyConstant(method = "setup", constant = @Constant(longValue = 0L, ordinal = 0), require = 0)
+    @ModifyConstant(method = {"setup", "handleMovementInputs"},
+            constant = @Constant(longValue = 0L, ordinal = 0), require = 0)
     private long godwandCompat$alignAim(long idleAimTicks) {
-        if (ClientCompat.enabled(Integration.BETTER_THIRD_PERSON) && GodWandClientApi.isThirdPersonAimActive()) {
+        if (ClientCompat.enabled(Integration.BETTER_THIRD_PERSON) && !GodWandClientApi.isCameraHijacked()
+                && GodWandClientApi.isThirdPersonAimActive()) {
             return -1L;
         }
         return idleAimTicks;

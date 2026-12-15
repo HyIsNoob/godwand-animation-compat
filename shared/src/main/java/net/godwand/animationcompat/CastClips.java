@@ -28,4 +28,11 @@ public final class CastClips {
     public static String path(CastPose pose) {
         return pose == CastPose.NONE ? null : pose.name().toLowerCase(Locale.ROOT);
     }
+
+    public static boolean isIceDomain(CastPose pose) {
+        return switch (pose) {
+            case ICE_DOMAIN_CAST, ICE_DOMAIN_DIVE, ICE_DOMAIN_AURA, ICE_DOMAIN_SLASH -> true;
+            default -> false;
+        };
+    }
 }

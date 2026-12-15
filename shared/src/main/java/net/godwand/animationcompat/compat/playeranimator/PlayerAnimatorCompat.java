@@ -10,10 +10,11 @@ import net.godwand.animationcompat.CastClips;
 import net.godwand.animationcompat.ClientCompat;
 import net.godwand.animationcompat.Integration;
 import net.godwand.animationcompat.Platform;
-import net.godwand.animationcompat.compat.epicfight.EpicFightCompat;
+import net.godwand.animationcompat.compat.emf.EmfCompat;
 import net.godwand.animationcompat.compat.ysm.YsmCompat;
 import net.godwand.api.client.GodWandClientApi;
 import net.godwand.api.client.GodWandClientApi.CastPose;
+import net.godwand.api.client.GodWandClientApi.EntityCastState;
 import net.minecraft.client.player.AbstractClientPlayer;
 
 import java.util.Map;
@@ -31,10 +32,10 @@ public final class PlayerAnimatorCompat {
     public static void install() {
         var compat = new PlayerAnimatorCompat();
         GodWandClientApi.registerPoseSuppressor((entity, state) -> {
-            if (!ClientCompat.enabled(MOD) || YsmCompat.isSamplingVanillaPose(entity) || CastClips.usesNativeFugaChargePose(state)
+            if (!ClientCompat.enabled(MOD) || YsmCompat.isSamplingVanillaPose(entity)
                     || !(entity instanceof AbstractClientPlayer player)) return false;
             try {
-                return PlayerAnimationAccess.getPlayerAnimLayer(player).isActive();
+                return compat.shouldSuppressPose(player, state);
             } catch (RuntimeException | LinkageError failure) {
                 ClientCompat.disable(MOD, failure);
                 return false;
@@ -43,11 +44,25 @@ public final class PlayerAnimatorCompat {
         ClientCompat.addFrameHook(MOD, compat::update);
     }
 
+    private boolean shouldSuppressPose(AbstractClientPlayer player, EntityCastState state) {
+        if (EmfCompat.usesNativePose(state)) return false;
+        if (CastClips.isIceDomain(state.pose())) {
+            var layer = layers.get(player);
+            return layer != null && layer.pose == state.pose() && layer.animation.isActive();
+        }
+        if (!ClientCompat.enabled(Integration.BETTER_COMBAT)) {
+            return !CastClips.usesNativeFugaChargePose(state) && PlayerAnimationAccess.getPlayerAnimLayer(player).isActive();
+        }
+        CastPose pose = PlayerAnimatorPose.select(state, true);
+        Layer layer = layers.get(player);
+        return pose != CastPose.NONE && layer != null && layer.pose == pose && layer.animation.isActive();
+    }
+
     private void update(AbstractClientPlayer player, float partialTick) {
-        boolean epicRenderer = ClientCompat.enabled(Integration.EPIC_FIGHT) && EpicFightCompat.isPatched(player);
         var cast = GodWandClientApi.getEntityCastState(player, partialTick);
-        CastPose pose = epicRenderer || YsmCompat.isModelActive(player) || CastClips.usesNativeFugaChargePose(cast)
-                ? CastPose.NONE : cast.pose();
+        boolean betterCombat = ClientCompat.enabled(Integration.BETTER_COMBAT);
+        CastPose pose = EmfCompat.usesNativePose(cast) || YsmCompat.isModelActive(player)
+                ? CastPose.NONE : PlayerAnimatorPose.select(cast, betterCombat);
         Layer layer = layers.get(player);
         if (pose == CastPose.NONE && layer == null) return;
         if (layer == null) {
@@ -57,7 +72,7 @@ public final class PlayerAnimatorCompat {
         if (layer.pose == pose) return;
         layer.pose = pose;
         if (pose != CastPose.NONE) {
-            int priority = pose == CastPose.HOLDING_WAND && ClientCompat.enabled(Integration.BETTER_COMBAT)
+            int priority = pose == CastPose.HOLDING_WAND && betterCombat
                     ? COMBAT_HOLD_PRIORITY : CAST_PRIORITY;
             if (layer.priority != priority) {
                 var stack = PlayerAnimationAccess.getPlayerAnimLayer(player);
@@ -73,7 +88,8 @@ public final class PlayerAnimatorCompat {
         }
         Object asset = PlayerAnimationRegistry.getAnimation(Platform.id(path));
         if (asset instanceof KeyframeAnimation clip) {
-            layer.animation.setAnimation(new KeyframeAnimationPlayer(clip));
+            int startTick = CastClips.isIceDomain(pose) ? Math.max(0, (int) cast.ageTicks()) : 0;
+            layer.animation.setAnimation(new KeyframeAnimationPlayer(clip, startTick));
         } else {
             layer.animation.setAnimation(null);
             ClientCompat.LOGGER.warn("Missing PlayerAnimator cast clip {}", path);

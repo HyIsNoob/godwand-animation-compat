@@ -1,6 +1,8 @@
 package net.godwand.animationcompat;
 
+import net.godwand.animationcompat.compat.emf.EmfCompat;
 import net.godwand.animationcompat.compat.firstperson.FirstPersonCompat;
+import net.godwand.animationcompat.compat.punchy.PunchyCompat;
 import net.godwand.animationcompat.compat.playeranimationlibrary.PlayerAnimationLibraryCompat;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -19,9 +21,13 @@ public final class AnimationCompatMod {
 
     private static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
-            ClientCompat.configure(FMLPaths.CONFIGDIR.get(), ModList.get()::isLoaded);
+            var configDir = FMLPaths.CONFIGDIR.get();
+            var config = ClientCompat.configure(configDir, ModList.get()::isLoaded);
+            ClientConfigMenu.register(configDir, config, true);
+            ClientCompat.install(Integration.EMF, EmfCompat::install);
             ClientCompat.install(Integration.PLAYER_ANIMATION_LIBRARY, () -> PlayerAnimationLibraryCompat.install());
             ClientCompat.install(Integration.FIRST_PERSON, () -> FirstPersonCompat.install());
+            ClientCompat.install(Integration.PUNCHY, PunchyCompat::install);
             NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre frame) ->
                     ClientCompat.frame(frame.getPartialTick().getGameTimeDeltaPartialTick(false)));
         });

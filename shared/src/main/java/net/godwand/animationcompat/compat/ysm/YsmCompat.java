@@ -1,29 +1,28 @@
 package net.godwand.animationcompat.compat.ysm;
 
-import net.godwand.animationcompat.CastClips;
 import net.godwand.animationcompat.ClientCompat;
 import net.godwand.animationcompat.Integration;
+import net.godwand.api.GodWandApi;
 import net.godwand.api.client.GodWandClientApi;
-import net.godwand.api.client.GodWandClientApi.CastPose;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class YsmCompat {
     private static final Integration MOD = Integration.YSM;
-    private static final int FUGA_RITUAL_MOLANG = 17;
     private static final ThreadLocal<LivingEntity> vanillaSample = new ThreadLocal<>();
     private static YsmModelAccess modelAccess;
     private static YsmBuiltinRender builtin;
 
     private YsmCompat() {}
 
-    public static void install() throws ReflectiveOperationException {
-        modelAccess = new YsmModelAccess(Math.max(CastPose.values().length + 1, FUGA_RITUAL_MOLANG + 1));
+    public static void install(boolean customArmsEnabled) throws ReflectiveOperationException {
+        modelAccess = new YsmModelAccess(YsmCastPose.slotCount());
         try {
-            builtin = YsmModelAccess.builtinRenderer();
+            builtin = YsmModelAccess.builtinRenderer(customArmsEnabled);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             ClientCompat.LOGGER.warn("YSM automatic cast animations are unavailable", failure);
         }
@@ -36,9 +35,7 @@ public final class YsmCompat {
                 return;
             }
             var cast = GodWandClientApi.getEntityCastState(player, partialTick);
-            int pose = cast.pose().ordinal();
-            if (pose >= FUGA_RITUAL_MOLANG) pose++;
-            if (CastClips.isFugaRitual(cast)) pose = FUGA_RITUAL_MOLANG;
+            int pose = YsmCastPose.molang(cast);
             PublishedPose last = published.get(player);
             if (last == null || last.pose() != pose || player.tickCount - last.tick() >= 20) {
                 modelAccess.publish(model, pose);
@@ -73,6 +70,24 @@ public final class YsmCompat {
 
     public static void restoreBuiltinPose(Object context) {
         if (builtin != null) builtin.restore(context);
+    }
+
+    public static boolean hideHeldWand(LivingEntity entity, ItemStack stack) {
+        return ClientCompat.enabled(MOD) && GodWandApi.isGodWand(stack)
+                && HeldItemVisibility.AVAILABLE && GodWandClientApi.shouldHideHeldItem(entity);
+    }
+
+    private static final class HeldItemVisibility {
+        private static final boolean AVAILABLE = hasApi();
+
+        private static boolean hasApi() {
+            try {
+                GodWandClientApi.class.getMethod("shouldHideHeldItem", LivingEntity.class);
+                return true;
+            } catch (NoSuchMethodException | LinkageError ignored) {
+                return false;
+            }
+        }
     }
 
     public static boolean isModelActive(LivingEntity entity) {

@@ -23,14 +23,14 @@ final class YsmModelAccess {
     private final Method eval;
     private final Object[] poseAssignments;
 
-    static YsmBuiltinRender builtinRenderer() throws ReflectiveOperationException {
+    static YsmBuiltinRender builtinRenderer(boolean customArmsEnabled) throws ReflectiveOperationException {
         return new YsmBuiltinRender(Class.forName(YSM + "o0o0OO0O00000oOo00o0oOOO"),
                 "ooo00OoO00OOOO0oOooOo0Oo", "O000OOo000oOOo0OO0oo0o0O", "O00OOOo00Oo0OO0000oOo0oo",
                 "OOo0o0000Ooo0o00OO0oOOoO", "oOo0OO0O0o000OO0O000oo0o", "oOo0OO0O0o000OO0O000oo0o",
                 "oOo0OO0O0o000OO0O000oo0o", Class.forName(YSM + "O0o0OoO0O0ooo0o0ooo0OOOo"), "oOoo00O0o0oO0o0oO00OO0O0",
                 new String[]{"O0o0OoOOooOo0O0OOoo0Oo00", "OoooO0OO0000O00oo0Oo00OO", "oOOO00ooO0oOOoOOo0OoOOOo",
                         "ooOooOO0oO00o00o0o0oOOoO", "OOo0O00Ooo00O0Ooo0OoOo0o", "OO0Oo0O00OOOo0oOo0oooooO"},
-                "oOoo00O0o0oO0o0oO00OO0O0", "OOo0o0000Ooo0o00OO0oOOoO", "O0OO0O0o00o0o00oOoO0o0oO");
+                "oOoo00O0o0oO0o0oO00OO0O0", "OOo0o0000Ooo0o00OO0oOOoO", "O0OO0O0o00o0o00oOoO0o0oO", customArmsEnabled);
     }
 
     YsmModelAccess(int poseCount) throws ReflectiveOperationException {
