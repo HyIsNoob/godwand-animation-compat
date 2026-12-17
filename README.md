@@ -28,6 +28,8 @@ Choose either Better Third Person or Shoulder Surfing Reloaded 5.3.1. That versi
 
 Ice Domain support is available with **God Wand 1.9.0** and this addon **1.0.3**. World Slash uses God Wand's original pose so the hands follow the ice sword. Yes Steve Model hides the wand while the temporary sword is out.
 
+For Crimson Shrine and Event Horizon, use **God Wand 1.10.0 with API v5** and this addon **1.0.5**. The spells keep God Wand's original hand seals and slashing motions.
+
 To use Fresh Animations: Player Extension, install Entity Model Features (EMF) and Entity Texture Features (ETF), then enable the pack in Minecraft's Resource Packs menu. [Player Extension](https://www.curseforge.com/minecraft/texture-packs/fa-player-extension) · [EMF](https://modrinth.com/mod/entity-model-features) · [ETF](https://modrinth.com/mod/entitytexturefeatures)
 
 ## Settings
@@ -60,15 +62,19 @@ To use your own spell animations on a different rig, add `ysm_custom_arms=false`
 | 8 | Silent Gate command | 17 | Fuga opening hand ritual |
 | 18 | Ice Domain opening cast | 19 | Ice Domain dive |
 | 20 | Ice Domain aura | 21 | Ice Domain slash |
+| 22 | Crimson Shrine opening | 23 | Crimson Shrine attack |
+| 24 | Event Horizon opening | | |
 
 Ice Domain requires God Wand API v3. Slot 17 stays reserved for Fuga. The four Ice Domain poses use slots 18–21 in Molang, corresponding to God Wand's pose ordinals 17–20.
+
+Crimson Shrine and Event Horizon use God Wand API v5. `v.godwand_cast_phase` follows the opening gesture for either domain (`0` raise, `1` hold, `2` release). During Crimson Shrine attacks, `0` is Rend, `1` Cleave, `2` World Slash charge, and `3` World Slash release. The phase resets to `0` when the pose ends.
 
 </details>
 
 <details>
 <summary>Build from source</summary>
 
-Use JDK 17, 21, and 25 toolchains. The build uses the God Wand 1.9.0 API v3 JARs. Put the three release JARs in `libs/`, set `-PgodWandDir=...` to a directory with all three JARs, or build God Wand in the local `work/1.9.0` checkout configured in Gradle.
+Use JDK 17, 21, and 25 toolchains. The build uses the God Wand 1.10.0 JARs. Put the three release JARs in `libs/`, set `-PgodWandDir=...` to a directory with all three JARs, or build God Wand in the local `work/1.10.0` checkout configured in Gradle.
 
 ```powershell
 .\gradlew.bat test build --no-daemon --max-workers=1 --console=plain

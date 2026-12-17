@@ -36,10 +36,11 @@ public final class YsmCompat {
             }
             var cast = GodWandClientApi.getEntityCastState(player, partialTick);
             int pose = YsmCastPose.molang(cast);
+            int phase = YsmCastPose.phase(cast);
             PublishedPose last = published.get(player);
-            if (last == null || last.pose() != pose || player.tickCount - last.tick() >= 20) {
-                modelAccess.publish(model, pose);
-                published.put(player, new PublishedPose(pose, player.tickCount));
+            if (last == null || last.pose() != pose || last.phase() != phase || player.tickCount - last.tick() >= 20) {
+                modelAccess.publish(model, pose, phase);
+                published.put(player, new PublishedPose(pose, phase, player.tickCount));
             }
         });
     }
@@ -100,5 +101,5 @@ public final class YsmCompat {
         }
     }
 
-    private record PublishedPose(int pose, int tick) {}
+    private record PublishedPose(int pose, int phase, int tick) {}
 }

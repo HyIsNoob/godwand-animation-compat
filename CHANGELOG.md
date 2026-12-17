@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.5
+
+- Supports Crimson Shrine and Event Horizon with God Wand 1.10.0 API v5. Compatible Yes Steve Model rigs follow the original gestures, and the wand hides during the hand seals.
+- PlayerAnimator, Player Animation Library, and EMF player packs give God Wand control of the domain gestures. Compatible camera mods give up control during the directed shots.
+
 ## 1.0.4
 
 - With Punchy! installed, the God Wand keeps its own first-person pose and cast motions, including during Block Wings flight. Punchy still animates your other items. Set `punchy=false` to let Punchy animate the wand too.

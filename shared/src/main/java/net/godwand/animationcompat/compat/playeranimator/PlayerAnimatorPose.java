@@ -8,6 +8,7 @@ final class PlayerAnimatorPose {
     private PlayerAnimatorPose() {}
 
     static CastPose select(EntityCastState state, boolean betterCombat) {
+        if (CastClips.isNewDomainPose(state.pose()) || CastClips.usesNativeCrimsonPose(state)) return CastPose.NONE;
         switch (state.pose()) {
             case ICE_DOMAIN_SLASH -> { return CastPose.NONE; } // Keep the native hands aligned with the rendered sword.
             case ICE_DOMAIN_CAST, ICE_DOMAIN_DIVE, ICE_DOMAIN_AURA -> { return state.pose(); }

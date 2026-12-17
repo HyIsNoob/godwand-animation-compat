@@ -31,6 +31,14 @@ class EmfCastPoseTest {
         }
     }
 
+    @Test
+    void usesTheNativeModelForDomainGesturesWithCutscenesOff() {
+        for (CastPose pose : new CastPose[]{CastPose.CRIMSON_SHRINE_OPEN,
+                CastPose.CRIMSON_SHRINE_ATTACK, CastPose.EVENT_HORIZON_OPEN}) {
+            assertTrue(EmfCastPose.requiresCastModel(state(pose, true, false)), pose.name());
+        }
+    }
+
     private static EntityCastState state(CastPose pose, boolean casting, boolean cutscene) {
         return new EntityCastState(null, pose, 0, 0f, casting, cutscene);
     }

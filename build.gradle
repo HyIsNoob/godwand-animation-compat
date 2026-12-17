@@ -2,7 +2,7 @@ plugins {
     id 'base'
 }
 
-version = '1.0.4'
+version = '1.0.5'
 
 def collectReleaseJars = tasks.register('collectReleaseJars', Copy) {
     group = 'build'
@@ -30,7 +30,7 @@ subprojects {
             return localJar
         }
 
-        def checkout = rootProject.file('D:/fileluu/Tools/GodWand/work/1.9.0')
+        def checkout = rootProject.file('D:/fileluu/Tools/GodWand/work/1.10.0')
         def configuredDir = providers.gradleProperty('godWandDir').orNull
         def releaseDir = configuredDir == null ? new File(checkout, 'build/release') : rootProject.file(configuredDir)
         def devName = "${artifact}-${godWandVersion}-dev.jar"

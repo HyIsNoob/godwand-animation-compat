@@ -45,7 +45,8 @@ public final class PlayerAnimatorCompat {
     }
 
     private boolean shouldSuppressPose(AbstractClientPlayer player, EntityCastState state) {
-        if (EmfCompat.usesNativePose(state)) return false;
+        if (EmfCompat.usesNativePose(state) || CastClips.isNewDomainPose(state.pose())
+                || CastClips.usesNativeCrimsonPose(state)) return false;
         if (CastClips.isIceDomain(state.pose())) {
             var layer = layers.get(player);
             return layer != null && layer.pose == state.pose() && layer.animation.isActive();

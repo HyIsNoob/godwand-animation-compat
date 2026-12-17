@@ -17,6 +17,9 @@ class YsmCastPoseTest {
         assertEquals(19, pose(CastPose.ICE_DOMAIN_DIVE, 0));
         assertEquals(20, pose(CastPose.ICE_DOMAIN_AURA, 0));
         assertEquals(21, pose(CastPose.ICE_DOMAIN_SLASH, 0));
+        assertEquals(22, pose(CastPose.CRIMSON_SHRINE_OPEN, 0));
+        assertEquals(23, pose(CastPose.CRIMSON_SHRINE_ATTACK, 0));
+        assertEquals(24, pose(CastPose.EVENT_HORIZON_OPEN, 0));
         assertEquals(CastPose.values().length + 1, YsmCastPose.slotCount());
         for (CastPose cast : CastPose.values()) {
             int current = pose(cast, 0);
@@ -35,6 +38,21 @@ class YsmCastPoseTest {
         assertTrue(fallback(CastPose.ICE_DOMAIN_AURA, 10).offPitch() < -60);
         assertTrue(fallback(CastPose.ICE_DOMAIN_AURA, 80).offPitch() < -60);
         assertNull(fallback(CastPose.ICE_DOMAIN_SLASH, 22));
+    }
+
+    @Test
+    void publishesDomainPhasesAndResetsThemWhenTheCastEnds() {
+        for (CastPose opening : new CastPose[]{CastPose.CRIMSON_SHRINE_OPEN, CastPose.EVENT_HORIZON_OPEN}) {
+            for (int phase = 0; phase < 3; phase++) {
+                assertEquals(phase, YsmCastPose.phase(new EntityCastState(null, opening, phase, 0f, true, false)));
+            }
+            assertEquals(0, YsmCastPose.phase(new EntityCastState(null, opening, 3, 0f, true, false)));
+        }
+        for (int phase = 0; phase < 4; phase++) {
+            var attack = new EntityCastState(null, CastPose.CRIMSON_SHRINE_ATTACK, phase, 0f, true, false);
+            assertEquals(phase, YsmCastPose.phase(attack));
+        }
+        assertEquals(0, YsmCastPose.phase(EntityCastState.IDLE));
     }
 
     private static YsmIceDomainPose.Arms fallback(CastPose pose, float age) {

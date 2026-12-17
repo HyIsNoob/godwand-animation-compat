@@ -6,6 +6,7 @@ import net.godwand.api.client.GodWandClientApi.EntityCastState;
 
 final class YsmCastPose {
     private static final int FUGA_RITUAL_MOLANG = 17;
+    static final int DOMAIN_PHASE_COUNT = 4;
 
     private YsmCastPose() {}
 
@@ -16,7 +17,16 @@ final class YsmCastPose {
     static int molang(EntityCastState cast) {
         if (CastClips.isFugaRitual(cast)) return FUGA_RITUAL_MOLANG;
         int ordinal = cast.pose().ordinal();
-        // Slot 17 predates the Ice Domain poses, so API ordinals 17–20 map to 18–21.
+        // Slot 17 predates the domain poses, so the appended API ordinals are shifted by one.
         return ordinal < FUGA_RITUAL_MOLANG ? ordinal : ordinal + 1;
+    }
+
+    static int phase(EntityCastState cast) {
+        int phaseCount = switch (cast.pose()) {
+            case CRIMSON_SHRINE_ATTACK -> DOMAIN_PHASE_COUNT;
+            case CRIMSON_SHRINE_OPEN, EVENT_HORIZON_OPEN -> 3;
+            default -> 0;
+        };
+        return cast.phase() >= 0 && cast.phase() < phaseCount ? cast.phase() : 0;
     }
 }

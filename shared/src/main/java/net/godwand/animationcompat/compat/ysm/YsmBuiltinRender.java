@@ -69,7 +69,8 @@ final class YsmBuiltinRender {
         if (cast.pose() == CastPose.NONE || pendingRestore.containsKey(context)) return;
         boolean bow = YsmVanillaSampler.usesVanillaBow(player);
         // Red's recoil can continue after its charge state has cleared.
-        if (cast.pose() == CastPose.HOLDING_WAND && cast.skill() != GodWandSkill.PURPLE && !bow) return;
+        if (cast.pose() == CastPose.HOLDING_WAND && cast.skill() != GodWandSkill.PURPLE
+                && !CastClips.usesNativeCrimsonPose(cast) && !bow) return;
 
         Object frame = state.invoke(context);
         if (frame == null) return;

@@ -26,12 +26,24 @@ public final class CastClips {
     }
 
     public static String path(CastPose pose) {
-        return pose == CastPose.NONE ? null : pose.name().toLowerCase(Locale.ROOT);
+        return pose == CastPose.NONE || isNewDomainPose(pose) ? null : pose.name().toLowerCase(Locale.ROOT);
     }
 
     public static boolean isIceDomain(CastPose pose) {
         return switch (pose) {
             case ICE_DOMAIN_CAST, ICE_DOMAIN_DIVE, ICE_DOMAIN_AURA, ICE_DOMAIN_SLASH -> true;
+            default -> false;
+        };
+    }
+
+    public static boolean usesNativeCrimsonPose(EntityCastState cast) {
+        // API v4 identifies the skill while its opening and attack poses are still reported as generic wand states.
+        return cast.skill() != null && cast.skill().name().equals("CRIMSON_SHRINE");
+    }
+
+    public static boolean isNewDomainPose(CastPose pose) {
+        return switch (pose) {
+            case CRIMSON_SHRINE_OPEN, CRIMSON_SHRINE_ATTACK, EVENT_HORIZON_OPEN -> true;
             default -> false;
         };
     }

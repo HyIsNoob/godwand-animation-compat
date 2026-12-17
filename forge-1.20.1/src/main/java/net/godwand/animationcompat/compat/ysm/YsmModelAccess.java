@@ -23,6 +23,7 @@ final class YsmModelAccess {
     private final Method modelReady;
     private final Method eval;
     private final Object[] poseAssignments;
+    private final Object[] phaseAssignments;
 
     static YsmBuiltinRender builtinRenderer(boolean customArmsEnabled) throws ReflectiveOperationException {
         return new YsmBuiltinRender(Class.forName(YSM + "oOo00OoOO00O000ooO0Oo00o"),
@@ -55,6 +56,10 @@ final class YsmModelAccess {
         for (int pose = 0; pose < poseCount; pose++) {
             poseAssignments[pose] = parse.invoke(null, "v.godwand_cast_pose = " + pose + ";");
         }
+        phaseAssignments = new Object[YsmCastPose.DOMAIN_PHASE_COUNT];
+        for (int phase = 0; phase < phaseAssignments.length; phase++) {
+            phaseAssignments[phase] = parse.invoke(null, "v.godwand_cast_phase = " + phase + ";");
+        }
     }
 
     Object activeModel(Entity entity) throws ReflectiveOperationException {
@@ -70,7 +75,8 @@ final class YsmModelAccess {
         return model != null && (boolean) modelEnabled.invoke(model) && (boolean) modelReady.invoke(model) ? model : null;
     }
 
-    void publish(Object model, int pose) throws ReflectiveOperationException {
+    void publish(Object model, int pose, int phase) throws ReflectiveOperationException {
+        eval.invoke(model, phaseAssignments[phase], true, false, (Consumer<String>) ignored -> {});
         eval.invoke(model, poseAssignments[pose], true, false, (Consumer<String>) ignored -> {});
     }
 }

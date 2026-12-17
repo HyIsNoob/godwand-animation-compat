@@ -42,11 +42,11 @@ class CompatTest {
     }
 
     @Test
-    void mapsEachPoseToItsOwnClipAndKeepsNoneIdle() {
+    void mapsEachKeyframedPoseToItsOwnClip() {
         Set<String> paths = new HashSet<>();
         assertNull(CastClips.path(CastPose.NONE));
         for (CastPose pose : CastPose.values()) {
-            if (pose == CastPose.NONE) continue;
+            if (pose == CastPose.NONE || CastClips.isNewDomainPose(pose)) continue;
             String clip = CastClips.path(pose);
             assertNotNull(clip, pose.name());
             assertTrue(paths.add(clip), clip);
@@ -57,8 +57,8 @@ class CompatTest {
     }
 
     @Test
-    void mapsApiV3IceDomainPosesWithoutChangingExistingOrdinals() throws Exception {
-        assertEquals(3, GodWandApi.class.getField("API_VERSION").getInt(null));
+    void keepsIceDomainPoseOrdinalsWithApiV5() {
+        assertTrue(GodWandApi.API_VERSION >= 5);
         assertEquals(16, CastPose.BLOCK_DOMINION_FLYING.ordinal());
         assertEquals(17, CastPose.ICE_DOMAIN_CAST.ordinal());
         assertEquals(18, CastPose.ICE_DOMAIN_DIVE.ordinal());
@@ -68,6 +68,16 @@ class CompatTest {
         assertEquals("ice_domain_dive", CastClips.path(CastPose.ICE_DOMAIN_DIVE));
         assertEquals("ice_domain_aura", CastClips.path(CastPose.ICE_DOMAIN_AURA));
         assertEquals("ice_domain_slash", CastClips.path(CastPose.ICE_DOMAIN_SLASH));
+    }
+
+    @Test
+    void keepsDomainGesturesOnTheNativeAnimationTimeline() {
+        assertEquals(21, CastPose.CRIMSON_SHRINE_OPEN.ordinal());
+        assertEquals(22, CastPose.CRIMSON_SHRINE_ATTACK.ordinal());
+        assertEquals(23, CastPose.EVENT_HORIZON_OPEN.ordinal());
+        for (var pose : Set.of(CastPose.CRIMSON_SHRINE_OPEN, CastPose.CRIMSON_SHRINE_ATTACK, CastPose.EVENT_HORIZON_OPEN)) {
+            assertNull(CastClips.path(pose), pose.name());
+        }
     }
 
     @Test
